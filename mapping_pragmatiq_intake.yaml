@@ -1,0 +1,182 @@
+# NOTE: patched pragmatiq-intake needed (lifelong milestones after --now dropped; see README).
+# Guide-compliant mapping (Setup-to-Results doc, section 4), derived from
+# configs/intake/10k_mapping.yaml in pragmatiq-intake:
+#   - fraud_case, fraud_case_snapshot, collections_case, collections_case_snapshot: skip
+#     (outcomes; used only to build labels). Children keep resolve_entity_via.
+#   - txn_event: alert_id and is_fraud_flagged dropped (fraud outcomes on the txn)
+#   - product_snapshot: snapshot_of product_id (diff per product, not across products)
+#   - merchant: dimension enriching txn_event on merchant_id (primary_mcc -> mcc)
+#   - customer_profile: customer_is_active dropped (end-of-data status). Lifelong
+#     milestones on/after --now are dropped by the patched intake (build.py).
+# Run with --now 2027-10-01 for the leak-free cut-off version.
+# Intake mapping for the 10k-customer dataset (12 tables, ~30M rows).
+#
+# Drafted by `pragmatiq intake discover ../10k_data`, then reviewed:
+#   - merchant enriches txn_event with the merchant category code (as "mcc")
+#   - absolute date/timestamp columns are dropped from event fields: every
+#     event already carries its own ts, and raw dates become high-cardinality
+#     text tokens that the tokenizer cannot use (checked on a 2k-user slice)
+#
+# The data runs to Oct 2028, so always pass a fixed clock after it, e.g.
+#   pragmatiq intake run ../10k_data --mapping configs/intake/10k_mapping.yaml \
+#       --out ../data_10k --now 2028-11-01
+# Without --now, drop_future_events would discard everything after today.
+#
+# The source folder is always given on the command line; this value is informational.
+client: 10k
+source: ../10k_data
+options:
+  timezone: UTC
+  drop_future_events: true
+tables:
+  collections_case:
+    skip: true    # outcome table: label source only, never model input
+    shape: event_stream
+    entity: customer_id
+    time: case_open_timestamp
+    source_name: communication
+    fields:
+      drop:
+      - collection_case_id
+      - product_id
+      - promise_made_timestamp
+      - promise_date
+      - arrangement_start_date
+  collections_case_snapshot:
+    skip: true    # outcome table: label source only, never model input
+    shape: child_of_event
+    time: snapshot_date
+    source_name: communication
+    resolve_entity_via:
+      parent: collections_case
+      key: collection_case_id
+    fields:
+      drop:
+      - collection_case_id
+      - action_id
+      - action_timestamp
+  customer_profile:
+    shape: entity_master
+    entity: customer_id
+    lifelong:
+    - relationship_open_date
+    - acc_cre_ts
+    - relationship_close_date
+    - kyc_last_review_date
+    fields:
+      drop:
+      - customer_is_active   # end-of-data status: leaks closures after --now
+  customer_snapshot:
+    shape: periodic_snapshot
+    entity: customer_id
+    time: snapshot_date
+    source_name: app
+    emit: changes_only
+    fields:
+      drop:
+      - credit_score_bureau_date
+      - credit_score_internal_date
+  fraud_case:
+    skip: true    # outcome table: label source only, never model input
+    shape: event_stream
+    entity: customer_id
+    time: alert_timestamp
+    source_name: communication
+    fields:
+      drop:
+      - alert_id
+      - fraud_case_id
+      - case_open_timestamp
+  fraud_case_snapshot:
+    skip: true    # outcome table: label source only, never model input
+    shape: child_of_event
+    time: snapshot_date
+    source_name: communication
+    resolve_entity_via:
+      parent: fraud_case
+      key: alert_id
+    fields:
+      drop:
+      - alert_id
+      - disposition_timestamp
+  interaction_event:
+    shape: event_stream
+    entity: customer_id
+    time: event_time
+    source_name: app
+    fields:
+      drop:
+      - event_id
+      - session_id
+      - event_sequence_number
+      - transaction_id
+  merchant:
+    # joined onto each txn_event row by merchant_id; txn_event already carries
+    # merchant_country, so only the category code is added (renamed under txn_event)
+    shape: dimension
+    action: enrich
+    enrich_into: txn_event
+    enrich_on: merchant_id
+    fields:
+      include:
+      - primary_mcc
+  product_event:
+    shape: event_stream
+    entity: customer_id
+    time: event_date
+    source_name: app
+    fields:
+      drop:
+      - prd_event_id
+      - product_id
+      - application_id
+  product_snapshot:
+    shape: periodic_snapshot
+    entity: customer_id
+    time: snapshot_date
+    source_name: transaction
+    emit: changes_only
+    snapshot_of: product_id
+    fields:
+      drop:
+      - product_id
+      - account_number_masked
+      - linked_product_id
+      - open_date
+      - close_date
+      - delinquency_start_date
+      - last_statement_date
+      - last_due_date
+  session:
+    shape: event_stream
+    entity: customer_id
+    time: session_start
+    source_name: app
+    fields:
+      drop:
+      - session_id
+      - device_id
+      - ip_address_hash
+      - geo_location_hash
+      - session_end
+  txn_event:
+    shape: event_stream
+    entity: customer_id
+    time: record_available_timestamp
+    source_name: transaction
+    fields:
+      drop:
+      - txn_event_id
+      - link_reference
+      - linked_event_id
+      - product_id
+      - merchant_id
+      - reversed_transaction_id
+      - account_number_masked
+      - alert_id
+      - is_fraud_flagged
+      - event_timestamp
+      - posted_timestamp
+      - settlement_timestamp
+      rename:
+        primary_mcc: mcc

@@ -1,0 +1,102 @@
+# Client mapping: 10k bank dataset -> pragmatiq contract (events.parquet, profiles.parquet).
+# Every client-specific decision lives here; intake.py is generic.
+#
+# shapes:
+#   entity_master      one row per customer -> profiles.parquet
+#   event_stream       timestamped rows      -> one event each
+#   periodic_snapshot  state on dates        -> one event per snapshot, only the fields that
+#                                               changed since the previous snapshot of the same
+#                                               entity (snapshot_of)
+#   dimension          reference data joined onto an event_stream (enrich)
+#   skip               not used as model input (outcome tables: used for labels only)
+
+customer_key: customer_id
+
+profile:
+  table: customer_profile
+  shape: entity_master
+  attributes: [cust_segment, home_currency, nationality_country_code, residence_country,
+               residence_state, employment_status, occupation_category, income_band,
+               kyc_status, kyc_risk_rating, preferred_contact_channel, marketing_consent,
+               is_cust_stat_clr_y_n]
+  # customer_is_active is deliberately NOT used: it is the end-of-data status and would
+  # leak closures that happen after --now.
+  lifelong:                       # milestone key -> column; dropped when on/after --now
+    relationship_open: relationship_open_date
+    account_created: acc_cre_ts
+    kyc_last_review: kyc_last_review_date
+    relationship_closed: relationship_close_date
+
+tables:
+  txn_event:
+    shape: event_stream
+    source: transaction
+    ts: event_timestamp
+    enrich:                       # dimension join
+      table: merchant
+      join_on: merchant_id
+      fields: {primary_mcc: mcc}
+    fields: [record_type, transaction_type, category, amount, decision, posting_status,
+             decline_category, debit_credit_indicator, txn_channel, pos_entry_mode,
+             counterparty_type, is_recurring, currency, merchant_country, customer_country_code,
+             is_customer_caused, initiator_type, payment_funding_product, cvv_result,
+             pin_verified_flag, threeds_flag, threeds_outcome, balance_before]
+    # dropped: alert_id, is_fraud_flagged (fraud outcomes recorded on the txn), all ids and
+    # masked account numbers (high-cardinality identifiers), later lifecycle timestamps.
+    categorical: [mcc]
+
+  product_event:
+    shape: event_stream
+    source: transaction
+    ts: event_date
+    fields: [event_type, initiated_by, old_limit, new_limit, dpd_reset_flag, product_code,
+             stage_name, application_channel, final_outcome, approved_amount]
+
+  session:
+    shape: event_stream
+    source: app
+    ts: session_start
+    fields: [session_channel, device_type, os, browser, app_version, login_method,
+             login_status, login_failure_reason, is_trusted_flag]
+    derived: {duration_s: [session_start, session_end]}
+    # dropped: device_id, ip_address_hash, geo_location_hash (identifiers)
+
+  interaction_event:
+    shape: event_stream
+    source: app
+    ts: event_time
+    fields: [event_type, page_or_screen, journey_name, journey_completed_flag,
+             product_in_context, error_code, amt_txn]
+
+  product_snapshot:
+    shape: periodic_snapshot
+    source: transaction
+    ts: snapshot_date
+    snapshot_of: product_id       # a customer holds several products; diff per product
+    resolve_entity_via: customer_id
+    always: [product_type]
+    fields: [product_tier, card_network, currency, product_status, current_balance,
+             credit_limit, interest_rate_pct, days_delinquent, overdue_amount,
+             overdue_principal_amt, instalments_missed_count, principal_amount,
+             sanctioned_amount, instalment_amount, instalment_frequency, tenor_days,
+             premature_withdrawal_flag, last_payment_status, minimum_due]
+
+  customer_snapshot:
+    shape: periodic_snapshot
+    source: transaction
+    ts: snapshot_date
+    snapshot_of: customer_id
+    resolve_entity_via: customer_id
+    always: []
+    fields: [age_band, has_checking, has_debit, has_credit, has_wallet, has_mortgage,
+             has_consumer_loan, y_n_eligible_mortgage, credit_score_bureau,
+             credit_score_internal, credit_bureau_source, total_aum, wealth_band,
+             risk_profile_code]
+
+  merchant: {shape: dimension}
+
+  # Outcome tables: never model input (label leakage). Used only by downstream_cut.py.
+  fraud_case: {shape: skip}
+  fraud_case_snapshot: {shape: skip, resolve_entity_via: fraud_case.alert_id}
+  collections_case: {shape: skip}
+  collections_case_snapshot: {shape: skip, resolve_entity_via: collections_case.collection_case_id}

@@ -1,0 +1,12 @@
+# company data and large artefacts never go in git
+*.parquet
+*.pt
+*.mdb
+raw/
+intake_out*/
+intake_cut*/
+tokenized*/
+runs/
+backup/
+__pycache__/
+.ipynb_checkpoints/

@@ -1,0 +1,13 @@
+# Longer pretraining for run_cut2: auto-config's batch sizing for this data on one A10G
+# (24,576-token budget x 11 accumulation ~ 270k tokens/step, 750 steps = 1 epoch),
+# run for 3 epochs instead of 1.
+max_steps: 2250
+warmup_steps: 113
+token_budget: 24576
+grad_accum_steps: 11
+lr_muon: 0.003
+lr_adamw: 0.0003
+weight_decay: 0.01
+checkpoint_every_min: 15.0
+log_every: 10
+seed: 0
