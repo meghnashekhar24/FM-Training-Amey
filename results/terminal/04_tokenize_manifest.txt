@@ -1,0 +1,18 @@
+$ cat $W/tokenized_cut/shard_manifest.json
+{
+  "bands": [
+    8,
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    1000000
+  ],
+  "max_events_per_user": 6500,
+  "n_shards": 7,
+  "n_users": 9381,
+  "tokenizer_hash": "37134ed02ec40b9ce6fff1e158e68ffa7a78dfbc601cfdd0ea5155b2b546831f",
+  "total_events": 21660143,
+  "total_tokens": 202773960
+}

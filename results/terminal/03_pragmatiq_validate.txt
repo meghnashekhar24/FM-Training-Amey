@@ -1,0 +1,3 @@
+$ pragmatiq validate $W/intake_cut
+OK: 0 error(s), 1 warning(s)
+  warn:  events.parquet: stopped checking after 2000000 rows

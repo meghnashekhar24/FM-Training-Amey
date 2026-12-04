@@ -1,0 +1,17 @@
+$ python validate_tokenized.py $W/tokenized_cut --latest 2028-12-31
+PASS     shards: files present                        7 files
+PASS     shards: all readable                         
+PASS     shards: one schema                           1 distinct
+PASS     users: no nulls in any column                0 nulls
+PASS     users: no duplicate user_id                  9,381 users
+PASS     tokens: ids are ints inside vocab            vocab 2547, 0 out of range
+PASS     tokens: no [PAD]/[MASK] values               0 found
+PASS     tokens: [UNK] < 1%                           0.0000% of 202,917,374 value tokens
+PASS     structure: key/value/position lists aligned  0 mismatches
+PASS     structure: offsets valid                     0 bad
+PASS     event_ts: in time order per user             0 users out of order
+PASS     event_ts: dates in plausible window          range 2025-10-01 .. 2027-09-30; window 2000-01-01 .. 2028-12-31
+PASS     calendar: hour in range                      0 out of range
+PASS     calendar: dow in range                       0 out of range
+PASS     calendar: dom in range                       0 out of range
+15 PASS, 0 FAIL; 21,660,143 events. OVERALL: PASS

@@ -39,7 +39,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore")
-W_DEFAULT = os.environ.get("W", "/opt/dlami/nvme/amey.chhaya")
+W_DEFAULT = os.environ.get("W", f"/opt/dlami/nvme/{os.environ.get('USER', 'user')}")
 
 
 # ---------------------------------------------------------------- labels

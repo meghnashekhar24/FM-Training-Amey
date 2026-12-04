@@ -1,0 +1,32 @@
+$ pragmatiq probe $W/tokenized_cut --run $W/runs/run_cut --label $W/labels/default_12m.parquet --probe-model logistic   # then --probe-model gbdt
+== probe logistic
+embed: done — 8467 batch in 552.6s
+baseline features (truncated): done — 19 chunk in 42.1s
+{
+  "probe_model": "logistic",
+  "probe_auc": 0.6843952859889115,
+  "probe_pr_auc": 0.03096577778767701,
+  "probe_accuracy": 0.9953136265320837,
+  "n_test": 2774,
+  "prevalence": 0.004542504866969501,
+  "staleness_window": null,
+  "staleness_us": 0,
+  "baseline_auc": 0.5884155684952498,
+  "baseline_pr_auc": 0.011433365668365898
+}
+== probe gbdt
+embed: done — 8467 batch in 558.7s
+baseline features (truncated): done — 19 chunk in 42.8s
+{
+  "probe_model": "gbdt",
+  "probe_auc": 0.7338756860669211,
+  "probe_pr_auc": 0.01952107797618319,
+  "probe_accuracy": 0.9953136265320837,
+  "n_test": 2774,
+  "prevalence": 0.004542504866969501,
+  "staleness_window": null,
+  "staleness_us": 0,
+  "baseline_auc": 0.5024378012425821,
+  "baseline_pr_auc": 0.005789223025941957
+}
+

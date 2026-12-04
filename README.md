@@ -9,6 +9,13 @@ past due in the 12 months after a cut date. On their own, the embeddings reach R
 Added to a handful of raw-table features, they lift ROC-AUC from 0.86 to 0.89. With only 42
 defaulters every range is wide, so read the numbers as indicative.
 
+**Full write-up:** [docs/Foundation_Model_Default_Prediction_Report.docx](docs/Foundation_Model_Default_Prediction_Report.docx).
+Figures are in [results/figures](results/figures), terminal screenshots in
+[results/screenshots](results/screenshots) (captured text in [results/terminal](results/terminal)),
+and all metrics in [results/summary.json](results/summary.json).
+
+![ROC-AUC by features and model](results/figures/auc_by_model.png)
+
 ## Results
 
 Task: 9,246 customers, 42 new defaulters (0.45%). PR-AUC at chance is 0.0045; recall in the
@@ -124,6 +131,16 @@ Both leak the label; fix them before using it.
 | `downstream_cut.py` | labels, cross-validated evaluation, raw-feature baseline, probe labels |
 | `configs/pretrain_3ep.yaml` | the 3-epoch pretraining config (run_cut2) |
 | `run_pipeline.sh` | the full sequence |
+| `results/` | figures, terminal captures and screenshots, summary.json, and the scripts that build them |
+| `docs/` | the Word report |
 
 Parquet files, checkpoints and tokenized folders are excluded by `.gitignore`: they are company
 data or large model files.
+
+## Rebuilding the figures, screenshots and report
+
+```bash
+W=/opt/dlami/nvme/$USER python results/make_figures.py   # figures + summary.json from the run's outputs
+python results/render_terminal.py                        # results/terminal/*.txt -> results/screenshots/*.png
+python results/build_report.py                           # docs/Foundation_Model_Default_Prediction_Report.docx
+```

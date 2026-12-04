@@ -1,0 +1,14 @@
+$ python downstream_cut.py --cut 2027-10-01 --seeds 0,1,2,3,4 --tag cut
+label counts: {'window_90dpd': 52, 'prior_90dpd': 135, 'both': 10, 'new_defaulters': 42}
+embeddings: 9,381 x 192; dropped 135 already-delinquent
+task population: 9,246 customers, 42 defaulters (0.45%); PR-AUC chance 0.0045
+embeddings  Logistic regression  ROC-AUC 0.802 [0.744-0.855]  PR-AUC 0.017 [0.010-0.032]  recall@5% 0.190 [0.073-0.317]  (ROC-AUC over seeds 0.800 ± 0.010)
+embeddings  GBDT (LightGBM)      ROC-AUC 0.756 [0.693-0.811]  PR-AUC 0.011 [0.007-0.021]  recall@5% 0.143 [0.046-0.257]  (ROC-AUC over seeds 0.753 ± 0.017)
+embeddings  MLP                  ROC-AUC 0.532 [0.445-0.613]  PR-AUC 0.005 [0.004-0.009]  recall@5% 0.095 [0.019-0.196]  (ROC-AUC over seeds 0.593 ± 0.061)
+raw-feature Logistic regression  ROC-AUC 0.853 [0.779-0.911]  PR-AUC 0.071 [0.030-0.142]  recall@5% 0.524 [0.373-0.667]  (ROC-AUC over seeds 0.858 ± 0.010)
+raw-feature GBDT (LightGBM)      ROC-AUC 0.862 [0.809-0.907]  PR-AUC 0.044 [0.021-0.110]  recall@5% 0.357 [0.182-0.500]  (ROC-AUC over seeds 0.875 ± 0.014)
+raw-feature MLP                  ROC-AUC 0.373 [0.310-0.442]  PR-AUC 0.003 [0.003-0.005]  recall@5% 0.000 [0.000-0.000]  (ROC-AUC over seeds 0.389 ± 0.077)
+emb+raw     Logistic regression  ROC-AUC 0.885 [0.823-0.932]  PR-AUC 0.084 [0.036-0.166]  recall@5% 0.548 [0.389-0.692]  (ROC-AUC over seeds 0.890 ± 0.007)
+emb+raw     GBDT (LightGBM)      ROC-AUC 0.855 [0.799-0.903]  PR-AUC 0.036 [0.016-0.106]  recall@5% 0.286 [0.150-0.429]  (ROC-AUC over seeds 0.854 ± 0.019)
+emb+raw     MLP                  ROC-AUC 0.757 [0.669-0.840]  PR-AUC 0.062 [0.026-0.141]  recall@5% 0.357 [0.219-0.500]  (ROC-AUC over seeds 0.760 ± 0.034)
+wrote $W/labels_cut.parquet, oof_scores_cut.parquet, downstream_cut_results.json, labels/default_12m.parquet

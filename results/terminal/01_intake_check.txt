@@ -1,0 +1,8 @@
+$ python intake.py check ~/project/raw --mapping mapping.yaml --now 2027-10-01 --out $W/quality_report_cut.json
+{
+  "now": "2027-10-01 00:00:00",
+  "issues": [],
+  "customers": 10000,
+  "temporal_sanity": 1.0,
+  "ready": true
+}

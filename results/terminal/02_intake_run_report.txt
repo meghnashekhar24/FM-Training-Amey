@@ -1,0 +1,24 @@
+$ python -c "import json;r=json.load(open(\"$W/intake_cut/output_report.json\"));print(json.dumps(r,indent=2))"
+{
+  "now": "2027-10-01 00:00:00",
+  "mapping": "~/project/mapping.yaml",
+  "per_table_events": {
+    "txn_event": 7156077,
+    "product_event": 234690,
+    "session": 661778,
+    "interaction_event": 13395111,
+    "product_snapshot": 173871,
+    "customer_snapshot": 38616
+  },
+  "skipped_tables": [
+    "fraud_case",
+    "fraud_case_snapshot",
+    "collections_case",
+    "collections_case_snapshot"
+  ],
+  "events": 21660143,
+  "profiles": 10000,
+  "users_with_events": 9381,
+  "profiles_without_events": 619,
+  "max_event_ts": "2027-09-30 23:59:56.889072"
+}
