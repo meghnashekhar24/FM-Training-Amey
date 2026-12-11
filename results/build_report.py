@@ -164,7 +164,7 @@ doc.add_heading("Summary", level=1)
 p(f"We converted 12 raw bank tables into pragmatiq's event format, pretrained a small transformer on "
   f"customer histories with no labels, and used its 192-number customer embeddings to predict who first "
   f"reaches 90+ days past due in the 12 months after 1 October 2027. The best model, logistic regression on "
-  f"the embeddings plus 15 simple raw-table features, reached ROC-AUC {best['roc_auc']:.3f} "
+  f"the embeddings plus 14 simple raw-table features, reached ROC-AUC {best['roc_auc']:.3f} "
   f"({best['roc_auc_seed_mean']:.3f} ± {best['roc_auc_seed_sd']:.3f} over 5 cross-validation seeds) and "
   f"finds {best['recall_top5']:.0%} of future defaulters in the top 5% of scores.")
 bullet(f" Alone, the embeddings reach ROC-AUC {seeds(emb_lr)}, in line with or slightly above the "
@@ -264,10 +264,11 @@ p("Evaluation uses stratified 5-fold cross-validation: each customer is scored b
   "train/test split would leave about 13 defaulters in the test set.")
 p("Models: logistic regression (standardised inputs, strong regularisation, balanced classes), LightGBM "
   "(shallow trees, weighted for the rare class) and an MLP (128 hidden units, early stopping). Three "
-  "feature sets: the embeddings; 15 raw-table features built from pre-cut data only (maximum days past due "
-  "overall and in the last 6 months, missed instalments, overdue amount, utilisation, bureau and internal "
-  "credit scores, assets under management, number of products, transaction count, decline rate, "
-  "insufficient-funds declines); and both together.")
+  "feature sets: the embeddings; 14 raw-table features built from pre-cut data only (maximum days past due "
+  "overall and in the last 6 months, share of snapshots with any days past due, missed instalments, overdue "
+  "amount, utilisation, whether the customer has a credit card, bureau and internal credit scores, assets "
+  "under management, number of products, transaction count, decline rate, insufficient-funds declines); "
+  "and both together.")
 
 doc.add_heading("2.5 Leakage controls", level=2)
 bullet(" Tokenizer, pretraining and embeddings see only data before the cut.", "Cut before everything.")
@@ -297,7 +298,7 @@ figure(HERE / "figures" / "roc_curves.png",
 doc.add_heading("3.1 What the results say", level=2)
 bullet(f" Logistic regression on the embeddings alone reaches {seeds(emb_lr)}, against 0.76–0.79 for the "
        f"reference foundation model in the assignment notebook.", "Embeddings alone are competitive.")
-bullet(f" The 15 raw features reach {seeds(raw_lr)} (logistic) and {seeds(raw_gb)} (LightGBM), close to "
+bullet(f" The 14 raw features reach {seeds(raw_lr)} (logistic) and {seeds(raw_gb)} (LightGBM), close to "
        f"the notebook's raw-table model (0.85). They encode delinquency history directly.",
        "Simple delinquency features are strong.")
 bullet(f" Combining both with logistic regression gives {seeds(best)}, against {seeds(raw_lr)} for the "
@@ -305,7 +306,7 @@ bullet(f" Combining both with logistic regression gives {seeds(best)}, against {
        f"LightGBM on raw features (they touch). The bootstrap ranges overlap, so the gain is likely but "
        f"not certain.", "The embeddings add new information.")
 bullet(" LightGBM and the MLP do worse than logistic regression on almost every feature set. With "
-       f"{n_pos} positives and up to 207 inputs they overfit. The MLP should not be used here.",
+       f"{n_pos} positives and up to 206 inputs they overfit. The MLP should not be used here.",
        "Flexible models overfit.")
 bullet(" pragmatiq's own probe (one 70/30 split, about 13 test defaulters) agrees: on the embeddings, "
        "logistic regression scores 0.68 and gradient boosting 0.73, against 0.59 and 0.50 for its raw-count "

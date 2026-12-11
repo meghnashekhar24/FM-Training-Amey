@@ -27,6 +27,7 @@ over 5 seeds.
 | --- | --- | --- | --- | --- | --- |
 | **Embeddings + raw features** | **Logistic regression** | **0.885 [0.823-0.932]** | 0.084 [0.036-0.166] | **0.548 [0.389-0.692]** | **0.890 ± 0.007** |
 | Embeddings + raw features | LightGBM | 0.855 [0.799-0.903] | 0.036 [0.016-0.106] | 0.286 [0.150-0.429] | 0.854 ± 0.019 |
+| Embeddings + raw features | MLP | 0.757 [0.669-0.840] | 0.062 [0.026-0.141] | 0.357 [0.219-0.500] | 0.760 ± 0.034 |
 | Raw features only | LightGBM | 0.862 [0.809-0.907] | 0.044 [0.021-0.110] | 0.357 [0.182-0.500] | 0.875 ± 0.014 |
 | Raw features only | Logistic regression | 0.853 [0.779-0.911] | 0.071 [0.030-0.142] | 0.524 [0.373-0.667] | 0.858 ± 0.010 |
 | Embeddings only | Logistic regression | 0.802 [0.744-0.855] | 0.017 [0.010-0.032] | 0.190 [0.073-0.317] | 0.800 ± 0.010 |
@@ -39,10 +40,11 @@ How to read it:
   reference fm_t4 in notebook 04 (0.76 to 0.79). Added to the raw features, they raise ROC-AUC
   from 0.858 to 0.890 (both averaged over 5 seeds), with no overlap in the seed ranges. The
   bootstrap ranges do overlap.
-- The raw features are 15 simple pre-cut summaries: maximum days past due (overall and in the
-  last 6 months), missed instalments, overdue amount, utilisation, credit scores, AUM, number of
-  products, transaction count and decline rate. On their own they match the raw-table model in
-  notebook 04 (Kumo, 0.85).
+- The raw features are 14 simple pre-cut summaries: maximum days past due (overall and in the
+  last 6 months), share of snapshots with any days past due, missed instalments, overdue amount,
+  utilisation, whether the customer has a credit card, bureau and internal credit scores, AUM,
+  number of products, transaction count, decline rate and insufficient-funds declines. On their
+  own they match the raw-table model in notebook 04 (Kumo, 0.85).
 - Flexible models (LightGBM, MLP) overfit with 42 positives. The MLP is near chance on the
   embeddings and below chance on the raw features; do not use it here.
 - `pragmatiq probe` gives the same picture on its single 70/30 split (about 13 test
